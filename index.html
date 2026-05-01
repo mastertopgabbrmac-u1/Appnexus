@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>⚡ Progress Nexus | Clicker Evolved</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', 'Segoe UI', system-ui, -apple-system, 'Inter', sans-serif;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    color: #ffffff;
+    background: radial-gradient(circle at 20% 30%, #0a0f2a, #03050b);
+}
+
+/* Animated Particle Canvas Background */
+#canvas-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+    display: block;
+}
+
+/* Glow overlay + dynamic gradient */
+.ambient-glow {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(0, 255, 200, 0.1), transparent 70%);
+    pointer-events: none;
+    z-index: -1;
+    transition: background 0.2s ease;
+}
+
+/* Screens */
+.screen {
+    display: none;
+    height: 100vh;
+    width: 100vw;
+    justify-content: center;
+    align-items: center;
+    backdrop-filter: blur(2px);
+    animation: fadeScale 0.6s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+}
+
+.active {
+    display: flex;
+}
+
+@keyframes fadeScale {
+    0% {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Premium Glass Card */
+.glass-panel {
+    background: rgba(12, 20, 35, 0.55);
+    backdrop-filter: blur(18px);
+    border-radius: 3rem;
+    border: 1px solid rgba(0, 255, 255, 0.25);
+    box-shadow: 0 25px 45px rgba(0, 0, 0, 0.4), 0 0 30px rgba(0, 255, 200, 0.2);
+    padding: 2rem 2.2rem;
+    width: 90%;
+    max-width: 500px;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+/* Login specific */
+.login-logo {
+    font-size: 3.2rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #aaffff, #00e0ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.5px;
+}
+
+.input-group {
+    margin: 1.4rem 0;
+    position: relative;
+}
+
+input {
+    width: 100%;
+    padding: 1rem 1.2rem;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1.5px solid rgba(0, 230, 250, 0.4);
+    border-radius: 2rem;
+    font-size: 1rem;
+    color: white;
+    outline: none;
+    transition: all 0.25s;
+    font-weight: 500;
+    backdrop-filter: blur(5px);
+}
+
+input:focus {
+    border-color: #0ef;
+    box-shadow: 0 0 15px rgba(0, 238, 255, 0.5);
+    background: rgba(255, 255, 255, 0.12);
+}
+
+input::placeholder {
+    color: rgba(255, 255, 255, 0.6);
+    font-weight: 400;
+}
+
+/* Buttons */
+.btn-primary {
+    background: linear-gradient(95deg, #00c6ff, #0072ff);
+    border: none;
+    padding: 0.9rem 2rem;
+    border-radius: 3rem;
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: white;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    width: 100%;
+    margin-top: 0.5rem;
+    letter-spacing: 1px;
+    box-shadow: 0 6px 14px rgba(0, 114, 255, 0.3);
+}
+
+.btn-primary:hover {
+    transform: translateY(-3px);
+    filter: brightness(1.05);
+    box-shadow: 0 12px 25px rgba(0, 160, 255, 0.5);
+}
+
+.btn-secondary {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(0, 255, 255, 0.5);
+    padding: 0.6rem 1.4rem;
+    border-radius: 2rem;
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 600;
+}
+
+.btn-secondary:hover {
+    background: rgba(0, 200, 255, 0.3);
+    border-color: cyan;
+    transform: scale(1.02);
+}
+
+/* CLICK BUTTON - MEGA EFFECT */
+.click-orb {
+    width: 160px;
+    height: 160px;
+    background: radial-gradient(circle at 30% 30%, #00f2fe, #4facfe);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    font-weight: bold;
+    color: white;
+    text-shadow: 0 0 15px white;
+    margin: 1.5rem auto;
+    cursor: pointer;
+    transition: all 0.08s linear;
+    box-shadow: 0 0 30px rgba(0, 242, 254, 0.8), 0 12px 35px rgba(0, 0, 0, 0.3);
+    border: 2px solid rgba(255, 255, 255, 0.5);
+}
+
+.click-orb:active {
+    transform: scale(0.92);
+    box-shadow: 0 0 50px #0ef;
+}
+
+/* Score & meta visual */
+.score-board {
+    font-size: 2.5rem;
+    font-weight: 800;
+    background: linear-gradient(145deg, #fff, #9effff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin: 0.5rem 0;
+}
+
+.meta-badge {
+    background: rgba(0, 0, 0, 0.4);
+    border-radius: 2rem;
+    padding: 0.25rem 1rem;
+    display: inline-block;
+    font-size: 1rem;
+    backdrop-filter: blur(4px);
+    margin-top: 8px;
+}
+
+/* Progress premium */
+.progress-container {
+    background: rgba(0, 0, 0, 0.45);
+    border-radius: 30px;
+    padding: 4px;
+    margin: 20px 0;
+    border: 1px solid rgba(0, 255, 255, 0.4);
+    box-shadow: inset 0 1px 4px rgba(0,0,0,0.5);
+}
+
+.progress-bar-glow {
+    height: 18px;
+    background: linear-gradient(90deg, #0ef, #00b7ff, #0ef);
+    border-radius: 30px;
+    width: 0%;
+    transition: width 0.35s cubic-bezier(0.2, 1.2, 0.4, 1);
+    position: relative;
+    box-shadow: 0 0 12px #0ef;
+}
+
+/* Floating particles for click */
+.floating-number {
+    position: fixed;
+    font-size: 2rem;
+    font-weight: bold;
+    color: cyan;
+    text-shadow: 0 0 8px blue;
+    pointer-events: none;
+    z-index: 1000;
+    animation: floatUp 0.8s ease-out forwards;
+    font-family: monospace;
+}
+
+@keyframes floatUp {
+    0% {
+        opacity: 1;
+        transform: translateY(0px) scale(0.8);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-80px) scale(1.6);
+    }
+}
+
+/* confetti canvas */
+#confetti-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 999;
+}
+
+.user-greeting {
+    font-size: 1.9rem;
+    font-weight: 600;
+    background: linear-gradient(145deg, #fff, #b0f0ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+/* Responsive */
+@media (max-width: 550px) {
+    .glass-panel {
+        padding: 1.5rem;
+    }
+    .click-orb {
+        width: 120px;
+        height: 120px;
+        font-size: 3rem;
+    }
+    .score-board {
+        font-size: 2rem;
+    }
+}
+</style>
+</head>
+<body>
+
+<canvas id="canvas-bg"></canvas>
+<div class="ambient-glow" id="ambientGlow"></div>
+<canvas id="confetti-canvas"></canvas>
+
+<!-- LOGIN SCREEN ULTRA -->
+<div id="login" class="screen active">
+    <div class="glass-panel">
+        <div class="login-logo">⚡ PROGRESS NEXUS</div>
+        <p style="opacity:0.8; margin-bottom:1.8rem;">Evolua com cada clique</p>
+        <div class="input-group">
+            <input type="text" id="user" placeholder="🔹 Nome de usuário" autocomplete="off">
+        </div>
+        <div class="input-group">
+            <input type="password" id="pass" placeholder="🔒 Senha secreta">
+        </div>
+        <button class="btn-primary" onclick="loginHandler()">✨ ENTRAR NA MATRIZ ✨</button>
+        <p style="font-size:0.75rem; margin-top:1.2rem;">Novo? conta criada automaticamente → meta inicial 100 pts</p>
+    </div>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="game" class="screen">
+    <div class="glass-panel" style="padding: 1.8rem;">
+        <div class="user-greeting" id="welcomeUser">Carregando...</div>
+        
+        <div style="margin-top: 0.7rem;">
+            <span class="meta-badge">🎯 META ATUAL</span>
+            <h3 style="font-size: 1.8rem;" id="goalDisplay">0 pts</h3>
+        </div>
+
+        <div class="score-board" id="pointsDisplay">0</div>
+        <div style="font-size: 0.9rem; letter-spacing: 1px;">PONTOS ACUMULADOS</div>
+
+        <!-- CLICK BUTTON COM EFEITO TÁTIL -->
+        <div id="clickBtn" class="click-orb" onclick="handleClick()">
+            ➕
+        </div>
+
+        <div class="progress-container">
+            <div id="progressBarFill" class="progress-bar-glow"></div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; gap: 12px; margin-top: 12px;">
+            <button class="btn-secondary" onclick="resetGame()">🔄 Resetar Pts</button>
+            <button class="btn-secondary" onclick="logoutHandler()">🚪 Sair</button>
+        </div>
+        <p style="font-size: 0.7rem; margin-top: 1rem; opacity:0.7;">✨ A cada meta batida, +100 pts na próxima ✨</p>
+    </div>
+</div>
+
+<script>
+// ----- ANIMAÇÃO FLUID DE FUNDO: PARTICULAS NEON -----
+const bgCanvas = document.getElementById('canvas-bg');
+let ctxBg = bgCanvas.getContext('2d');
+let particles = [];
+let bgWidth, bgHeight;
+
+function resizeBgCanvas() {
+    bgWidth = window.innerWidth;
+    bgHeight = window.innerHeight;
+    bgCanvas.width = bgWidth;
+    bgCanvas.height = bgHeight;
+    initParticles();
+}
+
+function initParticles() {
+    particles = [];
+    const particleCount = Math.min(100, Math.floor(bgWidth * bgHeight / 12000));
+    for (let i = 0; i < particleCount; i++) {
+        particles.push({
+            x: Math.random() * bgWidth,
+            y: Math.random() * bgHeight,
+            radius: Math.random() * 3 + 1.2,
+            alpha: Math.random() * 0.5 + 0.2,
+            speedX: (Math.random() - 0.5) * 0.25,
+            speedY: (Math.random() - 0.5) * 0.15,
+            color: `hsl(${170 + Math.random() * 40}, 100%, 65%)`
+        });
+    }
+}
+
+function drawParticles() {
+    if (!ctxBg) return;
+    ctxBg.clearRect(0, 0, bgWidth, bgHeight);
+    ctxBg.globalCompositeOperation = 'source-over';
+    for (let p of particles) {
+        ctxBg.beginPath();
+        ctxBg.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctxBg.fillStyle = p.color;
+        ctxBg.shadowBlur = 8;
+        ctxBg.shadowColor = '#0ef';
+        ctxBg.fill();
+        // update pos
+        p.x += p.speedX;
+        p.y += p.speedY;
+        if (p.x < -10) p.x = bgWidth + 5;
+        if (p.x > bgWidth + 10) p.x = -5;
+        if (p.y < -10) p.y = bgHeight + 5;
+        if (p.y > bgHeight + 10) p.y = -10;
+    }
+    ctxBg.shadowBlur = 0;
+    requestAnimationFrame(drawParticles);
+}
+
+window.addEventListener('resize', () => {
+    resizeBgCanvas();
+    resizeConfettiCanvas();
+});
+resizeBgCanvas();
+drawParticles();
+
+// --- confetti simple perf (Granular) ---
+const confettiCanvas = document.getElementById('confetti-canvas');
+let confCtx = confettiCanvas.getContext('2d');
+let confettis = [];
+
+function resizeConfettiCanvas() {
+    confettiCanvas.width = window.innerWidth;
+    confettiCanvas.height = window.innerHeight;
+}
+
+resizeConfettiCanvas();
+
+function burstConfetti() {
+    const partsCount = 90;
+    for (let i = 0; i < partsCount; i++) {
+        confettis.push({
+            x: window.innerWidth / 2 + (Math.random() - 0.5) * 60,
+            y: window.innerHeight / 2 - 40,
+            size: Math.random() * 6 + 3,
+            speedX: (Math.random() - 0.5) * 6.5,
+            speedY: Math.random() * -8 - 3,
+            gravity: 0.25,
+            life: 1,
+            color: `hsl(${Math.random() * 360}, 100%, 65%)`,
+            rotation: Math.random() * 360,
+            spin: (Math.random() - 0.5) * 12
+        });
+    }
+    animateConfetti();
+}
+
+function animateConfetti() {
+    if (confettis.length === 0) return;
+    confCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    for (let i = 0; i < confettis.length; i++) {
+        const c = confettis[i];
+        c.x += c.speedX;
+        c.y += c.speedY;
+        c.speedY += c.gravity;
+        c.life -= 0.012;
+        c.rotation += c.spin;
+        if (c.life <= 0 || c.y > confettiCanvas.height + 50 || c.x < -50 || c.x > confettiCanvas.width + 50) {
+            confettis.splice(i, 1);
+            i--;
+            continue;
+        }
+        confCtx.save();
+        confCtx.translate(c.x, c.y);
+        confCtx.rotate(c.rotation * Math.PI / 180);
+        confCtx.fillStyle = c.color;
+        confCtx.shadowBlur = 4;
+        confCtx.fillRect(-c.size / 2, -c.size / 2, c.size, c.size);
+        confCtx.restore();
+    }
+    requestAnimationFrame(animateConfetti);
+}
+
+// Gerenciamento de dados do User + localStorage
+let currentUserObj = null; // nome
+
+// Mouse move glow effect
+document.addEventListener('mousemove', (e) => {
+    const glowDiv = document.getElementById('ambientGlow');
+    if (glowDiv) {
+        const x = (e.clientX / window.innerWidth) * 100;
+        const y = (e.clientY / window.innerHeight) * 100;
+        glowDiv.style.setProperty('--x', `${x}%`);
+        glowDiv.style.setProperty('--y', `${y}%`);
+    }
+});
+
+// ---------- LOGICA DO JOGO ----------
+function loginHandler() {
+    const username = document.getElementById('user').value.trim();
+    const password = document.getElementById('pass').value;
+
+    if (!username || !password) {
+        triggerNotification("Preenha usuário e senha!", "#ff4d4d");
+        return;
+    }
+
+    let usersDB = JSON.parse(localStorage.getItem('progress_users_v2')) || {};
+
+    if (!usersDB[username]) {
+        // create new user
+        usersDB[username] = {
+            pass: password,
+            points: 0,
+            goal: 100
+        };
+    } else {
+        if (usersDB[username].pass !== password) {
+            triggerNotification("🔐 Senha incorreta! Tente novamente.", "#ff8888");
+            return;
+        }
+    }
+
+    localStorage.setItem('progress_users_v2', JSON.stringify(usersDB));
+    currentUserObj = username;
+    loadGameUI();
+    switchToScreen('game');
+    triggerNotification(`✅ Bem-vindo, ${username}!`, "#0ef");
+}
+
+function loadGameUI() {
+    const db = JSON.parse(localStorage.getItem('progress_users_v2'));
+    const userData = db[currentUserObj];
+    if (!userData) return;
+    
+    document.getElementById('welcomeUser').innerHTML = `✨ ${currentUserObj} ✨`;
+    document.getElementById('pointsDisplay').innerText = userData.points;
+    document.getElementById('goalDisplay').innerHTML = userData.goal + ' pts';
+    updateProgressBar(userData.points, userData.goal);
+}
+
+function updateProgressBar(currentPoints, goalPoints) {
+    let percent = (currentPoints / goalPoints) * 100;
+    percent = Math.min(100, percent);
+    const bar = document.getElementById('progressBarFill');
+    if (bar) bar.style.width = percent + '%';
+}
+
+function handleClick() {
+    if (!currentUserObj) return;
+    let db = JSON.parse(localStorage.getItem('progress_users_v2'));
+    let user = db[currentUserObj];
+    if (!user) return;
+
+    // Adicionar ponto
+    user.points++;
+    let oldGoal = user.goal;
+    let achievedNewGoal = false;
+
+    // Verificar se atingiu a meta
+    if (user.points >= user.goal) {
+        user.goal += 100;
+        achievedNewGoal = true;
+        // Efeito especial de conquista e confete
+        burstConfetti();
+        triggerNotification(`🔥 META BATIDA! Nova meta: ${user.goal} pts`, "#ffd966");
+        // Efeito sonoro virtual? Não sonoro web, mas animação extra
+        createRippleEffect();
+    }
+
+    // Atualizar localStorage
+    localStorage.setItem('progress_users_v2', JSON.stringify(db));
+    
+    // Atualizar Interface
+    document.getElementById('pointsDisplay').innerText = user.points;
+    document.getElementById('goalDisplay').innerHTML = user.goal + ' pts';
+    updateProgressBar(user.points, user.goal);
+    
+    // Efeito visual de clique + floating number
+    createFloatingPoint();
+    
+    // Animação adicional do botão (scale effect)
+    const orb = document.getElementById('clickBtn');
+    orb.style.transform = 'scale(0.92)';
+    orb.style.boxShadow = '0 0 55px cyan';
+    setTimeout(() => {
+        orb.style.transform = 'scale(1)';
+        orb.style.boxShadow = '0 0 30px rgba(0, 242, 254, 0.8)';
+    }, 120);
+    
+    // Se atingiu meta, efeito especial visual extra
+    if (achievedNewGoal) {
+        flashBarSuccess();
+    }
+}
+
+function createFloatingPoint() {
+    const btn = document.getElementById('clickBtn');
+    const rect = btn.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    
+    const floating = document.createElement('div');
+    floating.className = 'floating-number';
+    floating.innerText = '+1';
+    floating.style.left = centerX - 15 + 'px';
+    floating.style.top = centerY - 20 + 'px';
+    floating.style.position = 'fixed';
+    document.body.appendChild(floating);
+    
+    setTimeout(() => {
+        floating.remove();
+    }, 800);
+}
+
+function createRippleEffect() {
+    const btn = document.getElementById('clickBtn');
+    const ripple = document.createElement('div');
+    ripple.style.position = 'absolute';
+    ripple.style.width = '100%';
+    ripple.style.height = '100%';
+    ripple.style.borderRadius = '50%';
+    ripple.style.backgroundColor = 'rgba(0,255,255,0.5)';
+    ripple.style.transform = 'scale(0)';
+    ripple.style.transition = 'transform 0.5s ease-out, opacity 0.6s';
+    ripple.style.pointerEvents = 'none';
+    ripple.style.top = '0';
+    ripple.style.left = '0';
+    btn.style.position = 'relative';
+    btn.appendChild(ripple);
+    requestAnimationFrame(() => {
+        ripple.style.transform = 'scale(2.2)';
+        ripple.style.opacity = '0';
+    });
+    setTimeout(() => ripple.remove(), 600);
+}
+
+function flashBarSuccess() {
+    const barFill = document.getElementById('progressBarFill');
+    barFill.style.transition = 'width 0.2s, background 0.1s';
+    barFill.style.background = 'linear-gradient(90deg, gold, #ffaa44)';
+    setTimeout(() => {
+        barFill.style.background = 'linear-gradient(90deg, #0ef, #00b7ff, #0ef)';
+        setTimeout(() => { barFill.style.transition = 'width 0.35s cubic-bezier(0.2, 1.2, 0.4, 1)'; }, 200);
+    }, 300);
+}
+
+function resetGame() {
+    if (!currentUserObj) return;
+    let db = JSON.parse(localStorage.getItem('progress_users_v2'));
+    if (db[currentUserObj]) {
+        if (confirm("⚠️ Tem certeza que deseja zerar seus pontos? A meta atual será preservada (reinicia pontos para 0).")) {
+            db[currentUserObj].points = 0;
+            localStorage.setItem('progress_users_v2', JSON.stringify(db));
+            loadGameUI();
+            triggerNotification("Pontos reiniciados! Continue avançando.", "#ffaa44");
+            // animação de reset na barra
+            const bar = document.getElementById('progressBarFill');
+            bar.style.width = '0%';
+        }
+    }
+}
+
+function logoutHandler() {
+    currentUserObj = null;
+    switchToScreen('login');
+    document.getElementById('user').value = '';
+    document.getElementById('pass').value = '';
+    triggerNotification("Logout efetuado com segurança.", "#0ef");
+}
+
+function switchToScreen(screenId) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(screenId).classList.add('active');
+}
+
+function triggerNotification(msg, color = "#0ef") {
+    // Criar notificação flutuante
+    const notif = document.createElement('div');
+    notif.innerText = msg;
+    notif.style.position = 'fixed';
+    notif.style.bottom = '30px';
+    notif.style.left = '50%';
+    notif.style.transform = 'translateX(-50%)';
+    notif.style.backgroundColor = 'rgba(0,0,0,0.75)';
+    notif.style.backdropFilter = 'blur(10px)';
+    notif.style.borderLeft = `4px solid ${color}`;
+    notif.style.padding = '12px 24px';
+    notif.style.borderRadius = '40px';
+    notif.style.color = 'white';
+    notif.style.fontWeight = 'bold';
+    notif.style.zIndex = '2000';
+    notif.style.fontSize = '0.9rem';
+    notif.style.boxShadow = '0 4px 20px rgba(0,0,0,0.4)';
+    notif.style.fontFamily = 'monospace';
+    document.body.appendChild(notif);
+    setTimeout(() => {
+        notif.style.opacity = '0';
+        notif.style.transition = '0.3s';
+        setTimeout(() => notif.remove(), 500);
+    }, 2000);
+}
+
+// Effects particles de clique no background?  -> já com floating numbers e ripple
+// Prevenir clique duplicado rapido? ok!
+// Ao atingir meta gera confetes, além de expandir meta.
+
+// Gerenciar meta automática ao clicar muitas vezes, e garantir que barra nunca passe de 100% visual mas exibe percentual
+// override 
